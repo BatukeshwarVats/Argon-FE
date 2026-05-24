@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s http://localhost:4000/openapi.json)",
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npx vitest *)",
+      "Bash(npx next *)",
+      "Bash(curl -sS -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:4000/healthz)",
+      "Bash(curl -sS -i -X OPTIONS http://localhost:4000/api/images -H \"Origin: http://localhost:3000\" -H \"Access-Control-Request-Method: GET\" -H \"Access-Control-Request-Headers: x-user-id\")",
+      "Bash(curl -sS -i http://localhost:4000/api/images -H \"Origin: http://localhost:3000\" -H \"x-user-id: demo-user\")",
+      "Read(//private/tmp/**)",
+      "Bash(curl -sS -i -X OPTIONS http://localhost:4000/api/images -H \"Origin: http://localhost:3002\" -H \"Access-Control-Request-Method: GET\" -H \"Access-Control-Request-Headers: x-user-id\")",
+      "Bash(lsof -nP -iTCP:3000 -iTCP:3001 -sTCP:LISTEN)",
+      "Bash(curl -sS -i http://localhost:4001/api/images)",
+      "Bash(curl -sS --max-time 3 -H \"Accept: text/event-stream\" -N http://localhost:4001/api/images/events)"
+    ]
+  }
+}
