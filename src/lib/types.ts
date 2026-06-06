@@ -7,7 +7,28 @@ export type ImageStatus =
   | "PROCESSING"
   | "ACCEPTED"
   | "REJECTED"
-  | "FAILED";
+  | "FAILED"
+  // Media pipeline (Part 2) — run after ACCEPTED.
+  | "PROCESSING_CONVERT"
+  | "PROCESSING_COMPRESS"
+  | "PROCESSING_VARIANTS"
+  | "COMPLETED";
+
+export type VariantType = "THUMBNAIL" | "WEB" | "FULL";
+
+export interface VariantView {
+  type: VariantType;
+  url: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+}
+
+export interface CompressionInfo {
+  compressedBytes: number;
+  ratio: number;
+  savedPct: number;
+}
 
 // Server-emitted rejection codes. The FE adds two synthetic codes
 // (PAYLOAD_TOO_LARGE, UNSUPPORTED_FORMAT for pre-upload checks) that share
@@ -48,6 +69,10 @@ export interface ImageView {
   rejectionReasons?: RejectionReason[] | null;
   originalUrl: string;
   displayUrl?: string | null;
+  // Media pipeline (Part 2)
+  processingError?: string | null;
+  compression?: CompressionInfo | null;
+  variants?: VariantView[];
   createdAt: string;
   updatedAt: string;
 }

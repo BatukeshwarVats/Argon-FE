@@ -42,7 +42,7 @@ const FILTERS: NavDef[] = [
   },
   {
     key: "accepted",
-    label: "Accepted",
+    label: "Completed",
     Icon: CheckCircle2,
     activeClass: "bg-emerald-50 text-emerald-800 ring-emerald-200",
     countClass: "bg-emerald-100 text-emerald-800",

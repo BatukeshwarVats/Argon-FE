@@ -94,6 +94,15 @@ export async function getImage(id: string): Promise<ImageView> {
   return (await res.json()) as ImageView;
 }
 
+export async function reprocessImage(id: string): Promise<ImageView> {
+  const res = await fetch(`${env.apiUrl}/api/images/${id}/reprocess`, {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw await parseErrorBody(res);
+  return (await res.json()) as ImageView;
+}
+
 export async function deleteImage(id: string): Promise<void> {
   const res = await fetch(`${env.apiUrl}/api/images/${id}`, {
     method: "DELETE",

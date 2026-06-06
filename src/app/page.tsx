@@ -362,11 +362,11 @@ function PageHeader({ view, counts, onReset, resetDisabled }: HeaderProps) {
     all: { title: "All images", subtitle: "Everything in your library." },
     inFlight: {
       title: "In progress",
-      subtitle: "Uploading or being validated.",
+      subtitle: "Uploading, validating, or being processed.",
     },
     accepted: {
-      title: "Accepted",
-      subtitle: "Photos that passed all checks.",
+      title: "Completed",
+      subtitle: "Validated and processed — variants ready.",
     },
     rejected: { title: "Rejected", subtitle: "Photos that need another try." },
     history: {
@@ -430,7 +430,7 @@ function EmptyForFilter({ view }: { view: FilterKey }) {
   const msg = {
     all: "Nothing here yet.",
     inFlight: "Nothing is processing right now.",
-    accepted: "No accepted photos yet — try uploading one.",
+    accepted: "No completed photos yet — try uploading one.",
     rejected: "Nothing rejected. Nice.",
   }[view];
   return (

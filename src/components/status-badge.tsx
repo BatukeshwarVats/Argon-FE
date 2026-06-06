@@ -3,9 +3,13 @@
 import {
   AlertCircle,
   Check,
+  CheckCheck,
   Clock,
   Hourglass,
   Loader2,
+  Minimize2,
+  RefreshCw,
+  ScanLine,
   UploadCloud,
   XOctagon,
 } from "lucide-react";
@@ -46,8 +50,31 @@ const SPECS: Record<CombinedStatus, Spec> = {
     spin: true,
   },
   ACCEPTED: {
-    label: "Accepted",
+    label: "Validated",
     Icon: Check,
+    className: "bg-teal-50 text-teal-700 ring-teal-200",
+  },
+  PROCESSING_CONVERT: {
+    label: "Converting",
+    Icon: RefreshCw,
+    className: "bg-violet-50 text-violet-700 ring-violet-200",
+    spin: true,
+  },
+  PROCESSING_COMPRESS: {
+    label: "Compressing",
+    Icon: Minimize2,
+    className: "bg-violet-50 text-violet-700 ring-violet-200",
+    spin: true,
+  },
+  PROCESSING_VARIANTS: {
+    label: "Resizing",
+    Icon: ScanLine,
+    className: "bg-violet-50 text-violet-700 ring-violet-200",
+    spin: true,
+  },
+  COMPLETED: {
+    label: "Ready",
+    Icon: CheckCheck,
     className: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   },
   REJECTED: {

@@ -10,9 +10,12 @@ import type { ImageStatus, RejectionReason } from "@/lib/types";
 const STORAGE_KEY = "argon:history:v1";
 const MAX_ENTRIES = 200;
 
+// A pipeline run is "done" when it COMPLETED (success), REJECTED (validation),
+// or FAILED (error). ACCEPTED is no longer terminal — it's the hand-off point
+// into the media pipeline.
 export type TerminalStatus = Extract<
   ImageStatus,
-  "ACCEPTED" | "REJECTED" | "FAILED"
+  "COMPLETED" | "REJECTED" | "FAILED"
 >;
 
 export interface HistoryEntry {
@@ -85,7 +88,7 @@ export const useHistoryStore = create<HistoryStore>((set, get) => ({
 }));
 
 export function isTerminal(status: ImageStatus): status is TerminalStatus {
-  return status === "ACCEPTED" || status === "REJECTED" || status === "FAILED";
+  return status === "COMPLETED" || status === "REJECTED" || status === "FAILED";
 }
 
 export function reasonsToCodes(

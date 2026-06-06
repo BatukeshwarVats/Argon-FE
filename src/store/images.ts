@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { deleteImage } from "@/lib/api";
+import { deleteImage, getImage } from "@/lib/api";
 import type {
   ImageStatus,
   ImageStatusEvent,
@@ -51,6 +51,7 @@ interface Actions {
   ) => void;
   markUploading: (clientIds: string[]) => void;
   attachServer: (clientId: string, view: ImageView) => void;
+  attachServerMeta: (serverId: string, view: ImageView) => void;
   addServer: (view: ImageView) => void;
   applyServerEvent: (ev: ImageStatusEvent) => void;
   setHydrating: (v: boolean) => void;
@@ -267,6 +268,18 @@ export const useImagesStore = create<ImagesStore>((set, get) => ({
       snapshot = updated;
       return { items };
     });
+
+    // On COMPLETED the variants + compression accounting only exist server-side,
+    // so refresh the full view to pull them in (the SSE event carries status
+    // only, to stay light and cross-process). Best-effort.
+    if (ev.status === "COMPLETED") {
+      getImage(ev.imageId)
+        .then((view) => get().attachServerMeta(ev.imageId, view))
+        .catch(() => {
+          /* non-fatal — card just won't show variants until next list refresh */
+        });
+    }
+
     if (snapshot && isTerminal(ev.status)) {
       recordToHistory({
         key: ev.imageId,
@@ -278,6 +291,23 @@ export const useImagesStore = create<ImagesStore>((set, get) => ({
         source: "server",
       });
     }
+  },
+
+  attachServerMeta(serverId, view) {
+    set((s) => {
+      const clientId = s.byServerId[serverId];
+      if (!clientId) return s;
+      const cur = s.items[clientId];
+      if (!cur) return s;
+      const items = { ...s.items };
+      items[clientId] = {
+        ...cur,
+        status: view.status,
+        serverMeta: view,
+        rejectionReasons: mergeReasons(cur.rejectionReasons, view.rejectionReasons),
+      };
+      return { items };
+    });
   },
 
   setHydrating(v) {
@@ -348,16 +378,24 @@ export const useImagesStore = create<ImagesStore>((set, get) => ({
 export type Bucket = "accepted" | "rejected" | "inFlight";
 
 export function bucketFor(item: ImageItem): Bucket {
-  if (item.status === "ACCEPTED") return "accepted";
+  // COMPLETED = fully processed (validated + variants generated) → the "done"
+  // bucket. ACCEPTED and the PROCESSING_* stages are still in-flight.
+  if (item.status === "COMPLETED") return "accepted";
   if (item.status === "REJECTED" || item.status === "FAILED") return "rejected";
   return "inFlight";
 }
 
+const IN_FLIGHT: ReadonlySet<CombinedStatus> = new Set<CombinedStatus>([
+  "LOCAL",
+  "UPLOADING",
+  "PENDING",
+  "PROCESSING",
+  "ACCEPTED",
+  "PROCESSING_CONVERT",
+  "PROCESSING_COMPRESS",
+  "PROCESSING_VARIANTS",
+]);
+
 export function isInFlight(status: CombinedStatus): boolean {
-  return (
-    status === "LOCAL" ||
-    status === "UPLOADING" ||
-    status === "PENDING" ||
-    status === "PROCESSING"
-  );
+  return IN_FLIGHT.has(status);
 }
